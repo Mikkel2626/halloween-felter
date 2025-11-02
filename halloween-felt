@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Halloween Feltet</title>
+<style>
+body {
+  background: #0d0d0d;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 0;
+  margin: 0;
+}
+#login, #game {
+  margin-top: 30px;
+}
+button {
+  padding: 14px 22px;
+  font-size: 18px;
+  margin: 6px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#simoneBtn { background: #d32020; }
+#morBtn { background: #9c1aff; }
+#board {
+  display: grid;
+  grid-template-columns: repeat(7, 60px);
+  grid-template-rows: repeat(5, 60px);
+  gap: 6px;
+  margin: 35px auto;
+  width: fit-content;
+}
+.cell {
+  width: 60px;
+  height: 60px;
+  background: #1e1e1e;
+  border: 2px solid #444;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.cell:hover { background: #333; }
+
+#popup {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  background: #222;
+  padding: 30px;
+  border-radius: 12px;
+  display: none;
+  width: 80%;
+  max-width: 360px;
+}
+#choice button {
+  display:block;
+  width:100%;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="login">
+  <h1>🎃 Halloween Feltet 🎃</h1>
+  <p>Vælg spiller:</p>
+  <button id="simoneBtn">Simone</button>
+  <button id="morBtn">Mor</button>
+</div>
+
+<div id="game" style="display:none;">
+  <h2 id="currentPlayer"></h2>
+  <div id="board"></div>
+</div>
+
+<div id="popup">
+  <h3 id="popupTitle"></h3>
+  <div id="choice">
+    <button onclick="doTask()">📜 Opgave</button>
+    <button onclick="doChallenge()">⚡ Udfordring</button>
+    <button onclick="doLuck()">🍀 Prøv lykken</button>
+    <button onclick="closePopup()">❌ Ikke interesseret</button>
+  </div>
+</div>
+
+<script>
+let currentPlayer = "";
+let board = document.getElementById("board");
+let popup = document.getElementById("popup");
+let popupTitle = document.getElementById("popupTitle");
+let clickedCell;
+
+document.getElementById("simoneBtn").onclick = () => selectPlayer("Simone","red");
+document.getElementById("morBtn").onclick = () => selectPlayer("Mor","purple");
+
+function selectPlayer(name,color){
+  currentPlayer = {name:name,color:color};
+  document.getElementById("currentPlayer").innerHTML = "Spiller: " + name;
+  document.getElementById("login").style.display="none";
+  document.getElementById("game").style.display="block";
+}
+
+// lav 35 felter
+for(let i=0;i<35;i++){
+  let c = document.createElement("div");
+  c.className="cell";
+  c.onclick=()=>openChoice(c);
+  board.appendChild(c);
+}
+
+function openChoice(cell){
+  clickedCell = cell;
+  popupTitle.innerHTML = "Vælg for: " + currentPlayer.name;
+  popup.style.display="block";
+}
+
+// OPAGAVE (kun via skærm)
+function doTask(){
+  clickedCell.style.background = currentPlayer.color;
+  closePopup();
+}
+
+// UDFORDRING (random kort opgave)
+function doChallenge(){
+  alert("⚡ Udfordring: Tryk hurtigt 5 gange på skærmen! (Gør det nu)");
+  clickedCell.style.background = currentPlayer.color;
+  closePopup();
+}
+
+// PRØV LYKKE (random godt/dårligt)
+function doLuck(){
+  let luck = Math.random();
+  if(luck > 0.5){
+    alert("🍀 Held! Du får feltet gratis!");
+    clickedCell.style.background = currentPlayer.color;
+  } else {
+    alert("💀 Uheld! Feltet bliver låst!");
+    clickedCell.style.background = "#555";
+  }
+  closePopup();
+}
+
+function closePopup(){
+  popup.style.display="none";
+}
+</script>
+
+</body>
+</html>
